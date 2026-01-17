@@ -15,13 +15,31 @@ struct ContentView: View {
     @State private var cameraPosition: MapCameraPosition = .automatic
 
     var body: some View {
-        Map(position: $cameraPosition) {
-            ForEach(locations) { location in
-                Marker(location.title, systemImage: location.systemImage, coordinate: CLLocationCoordinate2D(latitude: location.latitude, longitude: location.longitude))
-                    .tint(location.tint)
+        ZStack(alignment: .topTrailing) {
+            Map(position: $cameraPosition) {
+                ForEach(locations) { location in
+                    Marker(location.title, systemImage: location.systemImage, coordinate: CLLocationCoordinate2D(latitude: location.latitude, longitude: location.longitude))
+                        .tint(location.tint)
+                }
             }
+            .mapStyle(.standard(elevation: .realistic))
+            
+            Menu {
+                Button("Refresh", systemImage: "arrow.clockwise") {
+                    Task {
+                        try await amuse_App.refresh(context: modelContext)
+                    }
+                }
+            } label: {
+                Label("Options", systemImage: "ellipsis")
+                    .padding(12)
+            }
+            .imageScale(.large)
+            .labelStyle(.iconOnly)
+            .buttonBorderShape(.circle)
+            .buttonStyle(.glass)
+            .padding()
         }
-        .mapStyle(.standard(elevation: .realistic))
     }
 }
 

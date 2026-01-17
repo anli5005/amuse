@@ -23,8 +23,7 @@ struct amuse_App: App {
         }
     }()
     
-    func refresh() async throws {
-        let context = sharedModelContainer.mainContext
+    static func refresh(context: ModelContext) async throws {
         try context.delete(model: MaimaiLocation.self)
         
         for region in 1001...1014 {
@@ -32,6 +31,11 @@ struct amuse_App: App {
                 context.insert(store)
             }
         }
+    }
+    
+    func refresh() async throws {
+        let context = sharedModelContainer.mainContext
+        try await Self.refresh(context: context)
     }
 
     var body: some Scene {
